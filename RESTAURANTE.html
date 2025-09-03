@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabor Express - Sistema de Gestão</title>
+    <style>
+        :root {
+            --primary: #e74c3c;
+            --secondary: #2c3e50;
+            --accent: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #e67e22;
+            --info: #3498db;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .logo span {
+            color: var(--primary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 1.5rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid white;
+            color: white;
+            margin-right: 0.5rem;
+        }
+        
+        .btn-outline:hover {
+            background-color: white;
+            color: var(--secondary);
+        }
+        
+        .section {
+            padding: 2rem 0;
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3') center/cover no-repeat;
+            color: white;
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .category-btn {
+            background-color: white;
+            border: 1px solid #ddd;
+            padding: 0.5rem 1.5rem;
+            margin: 0.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active, .category-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .menu-item {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .menu-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .item-info {
+            padding: 1rem;
+        }
+        
+        .item-info h3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-info p {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .item-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .add-to-cart {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .cart-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-info {
+            flex-grow: 1;
+            margin-left: 1rem;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            background-color: #eee;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .quantity {
+            margin: 0 0.5rem;
+        }
+        
+        .remove-item {
+            color: var(--primary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1rem;
+            background-color: var(--success);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background-color: #219653;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .payment-method {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-method:hover, .payment-method.selected {
+            border-color: var(--primary);
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .order-summary {
+            background-color: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        
+        /* Estilos para acompanhamento de pedidos */
+        .order-tracking {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+        
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #ddd;
+            z-index: 1;
+        }
+        
+        .tracking-progress {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 4px;
+            background-color: var(--success);
+            z-index: 2;
+            transition: width 1s ease-in-out;
+        }
+        
+        .tracking-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .step-active .step-icon {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .step-complete .step-icon {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .step-text {
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .order-details {
+            margin-top: 2rem;
+        }
+        
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .info-card {
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .info-card h4 {
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+        
+        .estimated-time {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+        }
+        
+        .time-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--info);
+            margin: 0.5rem 0;
+        }
+        
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin: 1rem 0;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .tracking-steps {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2rem;
+            }
+            
+            .tracking-steps::before {
+                top: 0;
+                bottom: 0;
+                left: 20px;
+                width: 4px;
+                height: 100%;
+            }
+            
+            .tracking-progress {
+                top: 0;
+                left: 20px;
+                width: 4px;
+                height: 0;
+            }
+            
+            .tracking-step {
+                flex-direction: row;
+                gap: 1rem;
+            }
+            
+            .order-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">Sabor <span>Express</span></div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="showSection('home')">Início</a></li>
+                    <li><a href="#" onclick="showSection('menu')">Cardápio</a></li>
+                    <li><a href="#" onclick="showSection('cart')">Carrinho</a></li>
+                    <li><a href="#" onclick="showSection('track-order')">Acompanhar Pedido</a></li>
+                </ul>
+            </nav>
+            <div class="user-actions">
+                <button class="btn btn-outline" onclick="showSection('login')">Entrar</button>
+                <button class="btn btn-primary" onclick="showSection('register')">Cadastrar</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Seção Home -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="container">
+                    <h1>Bem-vindo ao (NOME DO RESTAURANTE)</h1>
+                    <p>Descubra os sabores mais incríveis da cidade com delivery rápido e de qualidade</p>
+                    <button class="btn btn-primary" onclick="showSection('menu')">Ver Cardápio</button>
+                </div>
+            </div>
+            
+            <div class="container">
+                <h2 style="text-align: center; margin: 2rem 0;">Destaques</h2>
+                
+                <div class="menu-grid">
+                    <div class="menu-item">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Pizza Margherita">
+                        <div class="item-info">
+                            <h3>Pizza Margherita</h3>
+                            <p>Molho de tomate, mussarela, manjericão fresco</p>
+                            <div class="item-price">
+                                <span class="price">R$ 42,90</span>
+                                <button class="add-to-cart" onclick="addToCart(1, 'Pizza Margherita', 42.90, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item">
+                        <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Hambúrguer Duplo">
+                        <div class="item-info">
+                            <h3>Hambúrguer Duplo</h3>
+                            <p>Pão brioche, 2 carnes 180g, queijo cheddar, bacon</p>
+                            <div class="item-price">
+                                <span class="price">R$ 34,90</span>
+                                <button class="add-to-cart" onclick="addToCart(2, 'Hambúrguer Duplo', 34.90, 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item">
+                        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Salada Caesar">
+                        <div class="item-info">
+                            <h3>Salada Caesar</h3>
+                            <p>Alface romana, croutons, parmesão, molho caesar</p>
+                            <div class="item-price">
+                                <span class="price">R$ 22,90</span>
+                                <button class="add-to-cart" onclick="addToCart(3, 'Salada Caesar', 22.90, 'https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Pizza Calabresa">
+                        <div class="item-info">
+                            <h3>Pizza Calabresa</h3>
+                            <p>Molho de tomate, mussarela, calabresa, cebola</p>
+                            <div class="item-price">
+                                <span class="price">R$ 45,90</span>
+                                <button class="add-to-cart" onclick="addToCart(4, 'Pizza Calabresa', 45.90, 'https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Cardápio -->
+        <section id="menu" class="section">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 1rem;">Nosso Cardápio</h2>
+                <p style="text-align: center; margin-bottom: 2rem;">Escolha entre nossas deliciosas opções</p>
+                
+                <div class="categories">
+                    <button class="category-btn active" onclick="filterMenu('all')">Todos</button>
+                    <button class="category-btn" onclick="filterMenu('pizza')">Pizzas</button>
+                    <button class="category-btn" onclick="filterMenu('burger')">Hambúrgueres</button>
+                    <button class="category-btn" onclick="filterMenu('salad')">Saladas</button>
+                    <button class="category-btn" onclick="filterMenu('pasta')">Massas</button>
+                    <button class="category-btn" onclick="filterMenu('drink')">Bebidas</button>
+                </div>
+                
+                <div class="menu-grid">
+                    <div class="menu-item" data-category="pizza">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Pizza Margherita">
+                        <div class="item-info">
+                            <h3>Pizza Margherita</h3>
+                            <p>Molho de tomate, mussarela, manjericão fresco</p>
+                            <div class="item-price">
+                                <span class="price">R$ 42,90</span>
+                                <button class="add-to-cart" onclick="addToCart(1, 'Pizza Margherita', 42.90, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item" data-category="Xis Salada">
+                        <img src="c:\Users\nmartins\Downloads\XIS SALADA.webp" alt="Xis salada">
+                        <div class="item-info">
+                            <h3>Xis Salada</h3>
+                            <p>Pão de xis, 500g de carne moida, tomate, alface, cebola, milho, ervilha, ovo frito, maionese da casa, acompanha fritas separada</p>
+                            <div class="item-price">
+                                <span class="price">R$ 26,50</span>
+                                <button class="add-to-cart" onclick="addToCart(5, 'Xis salada', 26,50, 'https:c://\Users\nmartins\Downloads\XIS SALADA.webp')">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-item" data-category="pizza">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Pizza Calabresa">
+                        <div class="item-info">
+                            <h3>Pizza Calabresa</h3>
+                            <p>Molho de tomate, mussarela, calabresa, cebola</p>
+                            <div class="item-price">
+                                <span class="price">R$ 45,90</span>
+                                <button class="add-to-cart" onclick="addToCart(4, 'Pizza Calabresa', 45.90, 'https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item" data-category="burger">
+                        <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Hambúrguer Duplo">
+                        <div class="item-info">
+                            <h3>Hambúrguer Duplo</h3>
+                            <p>Pão brioche, 2 carnes 180g, queijo cheddar, bacon</p>
+                            <div class="item-price">
+                                <span class="price">R$ 34,90</span>
+                                <button class="add-to-cart" onclick="addToCart(2, 'Hambúrguer Duplo', 34.90, 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item" data-category="salad">
+                        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Salada Caesar">
+                        <div class="item-info">
+                            <h3>Salada Caesar</h3>
+                            <p>Alface romana, croutons, parmesão, molho caesar</p>
+                            <div class="item-price">
+                                <span class="price">R$ 22,90</span>
+                                <button class="add-to-cart" onclick="addToCart(3, 'Salada Caesar', 22.90, 'https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item" data-category="pasta">
+                        <img src="c:\Users\nmartins\Downloads\ESPAGUETE.webp" alt="Espaguete à Carbonara">
+                        <div class="item-info">
+                            <h3>Espaguete à Carbonara</h3>
+                            <p>Espaguete, bacon, ovos, guanciale, queijo parmesão, pimenta</p>
+                            <div class="item-price">
+                                <span class="price">R$ 32,90</span>
+                                <button class="add-to-cart" onclick="addToCart(5, 'Espaguete à Carbonara', 32.90, 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-item" data-category="drink">
+                        <img src="https://images.unsplash.com/photo-1536935338788-846bb9981813?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Suco Natural">
+                        <div class="item-info">
+                            <h3>Suco Natural (500ml)</h3>
+                            <p>Laranja, limão, abacaxi, morango ou maracujá</p>
+                            <div class="item-price">
+                                <span class="price">R$ 8,90</span>
+                                <button class="add-to-cart" onclick="addToCart(6, 'Suco Natural', 8.90, 'https://images.unsplash.com/photo-1536935338788-846bb9981813?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Carrinho -->
+        <section id="cart" class="section">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Seu Carrinho</h2>
+                
+                <div class="cart-container">
+                    <div id="cart-items">
+                        <!-- Itens do carrinho serão inseridos aqui via JavaScript -->
+                        <p class="empty-cart-message" style="text-align: center; padding: 2rem;">Seu carrinho está vazio</p>
+                    </div>
+                    
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span id="cart-total">R$ 0,00</span>
+                    </div>
+                    
+                    <button class="checkout-btn" onclick="showSection('checkout')">Finalizar Pedido</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Acompanhar Pedido -->
+        <section id="track-order" class="section">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 1rem;">Acompanhe seu Pedido</h2>
+                <p style="text-align: center; margin-bottom: 2rem;">Informe o código do pedido para acompanhar o status</p>
+                
+                <div style="max-width: 500px; margin: 0 auto;">
+                    <div class="form-group">
+                        <label for="order-code">Código do Pedido</label>
+                        <input type="text" id="order-code" class="form-control" placeholder="Ex: SE123456">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; padding: 1rem;" onclick="trackOrder()">Acompanhar Pedido</button>
+                </div>
+                
+                <div id="order-tracking-result" class="order-tracking" style="display: none;">
+                    <h3 style="text-align: center; margin-bottom: 1.5rem;">Status do Pedido: <span id="order-status-text">Em preparação</span></h3>
+                    
+                    <div class="tracking-steps">
+                        <div class="tracking-progress" id="tracking-progress"></div>
+                        
+                        <div class="tracking-step step-complete" id="step-1">
+                            <div class="step-icon">1</div>
+                            <div class="step-text">Pedido recebido</div>
+                        </div>
+                        
+                        <div class="tracking-step step-active" id="step-2">
+                            <div class="step-icon">2</div>
+                            <div class="step-text">Em preparação</div>
+                        </div>
+                        
+                        <div class="tracking-step" id="step-3">
+                            <div class="step-icon">3</div>
+                            <div class="step-text">Saiu para entrega</div>
+                        </div>
+                        
+                        <div class="tracking-step" id="step-4">
+                            <div class="step-icon">4</div>
+                            <div class="step-text">Entregue</div>
+                        </div>
+                    </div>
+                    
+                    <div class="estimated-time">
+                        <h4>Tempo estimado para entrega</h4>
+                        <div class="time-display" id="estimated-time">45 min</div>
+                        <p>Seu pedido chegará aproximadamente às <span id="delivery-time">19:45</span></p>
+                    </div>
+                    
+                    <div class="order-details">
+                        <h4>Detalhes do Pedido</h4>
+                        <div class="order-info">
+                            <div class="info-card">
+                                <h4>Resumo do Pedido</h4>
+                                <div id="tracking-order-items">
+                                    <!-- Itens do pedido serão inseridos aqui via JavaScript -->
+                                </div>
+                                <p><strong>Total: R$ 67,80</strong></p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h4>Informações de Entrega</h4>
+                                <p id="tracking-delivery-address">
+                                    Rua das Flores, 123<br>
+                                    Jardim Paulista<br>
+                                    São Paulo - SP<br>
+                                    CEP: 01234-567
+                                </p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h4>Entregador</h4>
+                                <p id="delivery-person">
+                                    <strong>João Silva</strong><br>
+                                    Veículo: Moto<br>
+                                    Placa: ABC-1234<br>
+                                    <a href="tel:+551199999999">(11) 99999-9999</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Checkout -->
+        <section id="checkout" class="section">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Finalizar Pedido</h2>
+                
+                <div class="form-row">
+                    <div style="flex: 2;">
+                        <h3>Informações de Entrega</h3>
+                        
+                        <div class="form-group">
+                            <label for="name">Nome completo</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Telefone</label>
+                            <input type="tel" id="phone" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address">Endereço</label>
+                            <input type="text" id="address" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">Cidade</label>
+                                <input type="text" id="city" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="zipcode">CEP</label>
+                                <input type="text" id="zipcode" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-top: 2rem;">Método de Pagamento</h3>
+                        
+                        <div class="payment-methods">
+                            <div class="payment-method" onclick="selectPayment('credit')">
+                                <h4>Cartão de Crédito</h4>
+                                <p>Parcelamento em até 6x</p>
+                            </div>
+                            
+                            <div class="payment-method" onclick="selectPayment('debit')">
+                                <h4>Cartão de Débito</h4>
+                                <p>Desconto de 5%</p>
+                            </div>
+                            
+                            <div class="payment-method" onclick="selectPayment('cash')">
+                                <h4>Dinheiro</h4>
+                                <p>Pagamento na entrega</p>
+                            </div>
+                        </div>
+                        
+                        <div id="credit-card-form" style="display: none; margin-top: 1.5rem;">
+                            <div class="form-group">
+                                <label for="card-number">Número do Cartão</label>
+                                <input type="text" id="card-number" class="form-control" placeholder="0000 0000 0000 0000">
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="card-expiry">Validade</label>
+                                    <input type="text" id="card-expiry" class="form-control" placeholder="MM/AA">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="card-cvv">CVV</label>
+                                    <input type="text" id="card-cvv" class="form-control" placeholder="000">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="card-name">Nome no Cartão</label>
+                                <input type="text" id="card-name" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1;">
+                        <div class="order-summary">
+                            <h3>Resumo do Pedido</h3>
+                            <div id="checkout-items">
+                                <!-- Itens do pedido serão inseridos aqui via JavaScript -->
+                            </div>
+                            <div class="cart-total">
+                                <span>Total:</span>
+                                <span id="checkout-total">R$ 0,00</span>
+                            </div>
+                        </div>
+                        
+                        <button class="checkout-btn" onclick="placeOrder()">Confirmar Pedido</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Login -->
+        <section id="login" class="section">
+            <div class="container" style="max-width: 500px;">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Entrar na Minha Conta</h2>
+                
+                <div class="form-group">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" class="form-control" required>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; padding: 1rem;" onclick="login()">Entrar</button>
+                
+                <p style="text-align: center; margin-top: 1.5rem;">
+                    Não tem uma conta? <a href="#" onclick="showSection('register')" style="color: var(--primary);">Cadastre-se</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Seção Cadastro -->
+        <section id="register" class="section">
+            <div class="container" style="max-width: 500px;">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Criar uma Conta</h2>
+                
+                <div class="form-group">
+                    <label for="register-name">Nome completo</label>
+                    <input type="text" id="register-name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">E-mail</label>
+                    <input type="email" id="register-email" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-phone">Telefone</label>
+                    <input type="tel" id="register-phone" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password">Senha</label>
+                    <input type="password" id="register-password" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirmar Senha</label>
+                    <input type="password" id="register-confirm-password" class="form-control" required>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; padding: 1rem;" onclick="register()">Criar Conta</button>
+                
+                <p style="text-align: center; margin-top: 1.5rem;">
+                    Já tem uma conta? <a href="#" onclick="showSection('login')" style="color: var(--primary);">Faça login</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Seção Confirmação de Pedido -->
+        <section id="order-confirmation" class="section">
+            <div class="container" style="text-align: center; max-width: 600px;">
+                <div style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;">✓</div>
+                <h2>Pedido Confirmado!</h2>
+                <p style="margin: 1.5rem 0;">Obrigado pelo seu pedido. Em instantes você receberá um e-mail com os detalhes.</p>
+                <p style="margin-bottom: 1rem;">Número do pedido: <strong id="confirmed-order-number">#123456</strong></p>
+                <p style="margin-bottom: 2rem;">Use este código para acompanhar seu pedido.</p>
+                <button class="btn btn-primary" onclick="showSection('track-order')">Acompanhar Pedido</button>
+                <button class="btn btn-outline" style="color: var(--secondary); border-color: var(--secondary); margin-left: 1rem;" onclick="showSection('home')">Voltar ao Início</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>Sabor Express</h3>
+                <p>Entregando sabor e qualidade desde 2023</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contato</h3>
+                <p>(11) 9999-9999</p>
+                <p>contato@saborexpress.com</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Horário de Funcionamento</h3>
+                <p>Segunda a Sábado: 18h-23h</p>
+                <p>Domingo: 18h-22h</p>
+            </div>
+        </div>
+        
+        <div class="container footer-bottom">
+            <p>&copy; 2023 Sabor Express - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Variáveis globais
+        let cart = [];
+        let currentUser = null;
+        let selectedPayment = null;
+        let currentOrder = null;
+        let orderCode = "SE" + Math.floor(100000 + Math.random() * 900000);
+        
+        // Mostrar seção específica
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Atualizar carrinho e checkout se necessário
+            if (sectionId === 'cart' || sectionId === 'checkout') {
+                updateCart();
+            }
+        }
+        
+        // Filtrar cardápio por categoria
+        function filterMenu(category) {
+            const menuItems = document.querySelectorAll('.menu-item');
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            
+            // Atualizar botões ativos
+            categoryButtons.forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(category)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Mostrar/ocultar itens conforme categoria
+            menuItems.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Adicionar item ao carrinho
+        function addToCart(id, name, price, image) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id,
+                    name,
+                    price,
+                    image,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            showSection('cart');
+        }
+        
+        // Atualizar exibição do carrinho
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const checkoutItems = document.getElementById('checkout-items');
+            const checkoutTotal = document.getElementById('checkout-total');
+            
+            // Limpar carrinho
+            cartItems.innerHTML = '';
+            checkoutItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="empty-cart-message" style="text-align: center; padding: 2rem;">Seu carrinho está vazio</p>';
+                cartTotal.textContent = 'R$ 0,00';
+                checkoutTotal.textContent = 'R$ 0,00';
+                return;
+            }
+            
+            // Calcular total e exibir itens
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                // Item no carrinho
+                const cartItemElement = document.createElement('div');
+                cartItemElement.className = 'cart-item';
+                cartItemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" width="60" height="60" style="object-fit: cover; border-radius: 4px;">
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>R$ ${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn" onclick="changeQuantity(${item.id}, -1)">-</button>
+                        <span class="quantity">${item.quantity}</span>
+                        <button class="quantity-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                        <button class="remove-item" onclick="removeFromCart(${item.id})">×</button>
+                    </div>
+                `;
+                
+                cartItems.appendChild(cartItemElement);
+                
+                // Item no checkout
+                const checkoutItemElement = document.createElement('div');
+                checkoutItemElement.style.display = 'flex';
+                checkoutItemElement.style.justifyContent = 'space-between';
+                checkoutItemElement.style.marginBottom = '0.5rem';
+                checkoutItemElement.innerHTML = `
+                    <span>${item.quantity}x ${item.name}</span>
+                    <span>R$ ${itemTotal.toFixed(2)}</span>
+                `;
+                
+                checkoutItems.appendChild(checkoutItemElement);
+            });
+            
+            // Atualizar totais
+            cartTotal.textContent = `R$ ${total.toFixed(2)}`;
+            checkoutTotal.textContent = `R$ ${total.toFixed(2)}`;
+        }
+        
+        // Alterar quantidade de um item no carrinho
+        function changeQuantity(id, delta) {
+            const item = cart.find(item => item.id === id);
+            
+            if (item) {
+                item.quantity += delta;
+                
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+        
+        // Remover item do carrinho
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+        
+        // Selecionar método de pagamento
+        function selectPayment(method) {
+            selectedPayment = method;
+            
+            // Atualizar UI
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+            
+            // Mostrar formulário de cartão se necessário
+            const creditCardForm = document.getElementById('credit-card-form');
+            
+            if (method === 'credit' || method === 'debit') {
+                creditCardForm.style.display = 'block';
+            } else {
+                creditCardForm.style.display = 'none';
+            }
+        }
+        
+        // Finalizar pedido
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio!');
+                return;
+            }
+            
+            if (!selectedPayment) {
+                alert('Selecione um método de pagamento!');
+                return;
+            }
+            
+            // Criar objeto de pedido
+            const name = document.getElementById('name').value || 'Cliente Exemplo';
+            const address = document.getElementById('address').value || 'Rua das Flores, 123';
+            
+            currentOrder = {
+                code: orderCode,
+                items: [...cart],
+                status: 'preparing',
+                customer: {
+                    name: name,
+                    address: address
+                },
+                estimatedTime: 45,
+                deliveryPerson: {
+                    name: 'João Silva',
+                    vehicle: 'Moto',
+                    plate: 'ABC-1234',
+                    phone: '(11) 99999-9999'
+                }
+            };
+            
+            // Atualizar número do pedido na confirmação
+            document.getElementById('confirmed-order-number').textContent = `#${orderCode}`;
+            
+            // Simular processamento do pedido
+            showSection('order-confirmation');
+            
+            // Limpar carrinho
+            cart = [];
+        }
+        
+        // Acompanhar pedido
+        function trackOrder() {
+            const orderCodeInput = document.getElementById('order-code').value;
+            
+            if (!orderCodeInput) {
+                alert('Por favor, informe o código do pedido!');
+                return;
+            }
+            
+            // Simular busca de pedido
+            // Em um sistema real, isso viria de uma API ou banco de dados
+            if (currentOrder && currentOrder.code === orderCodeInput) {
+                displayOrderStatus(currentOrder);
+            } else {
+                // Simular um pedido para demonstração
+                const demoOrder = {
+                    code: orderCodeInput,
+                    items: [
+                        { id: 1, name: 'Pizza Margherita', price: 42.90, quantity: 1 },
+                        { id: 6, name: 'Suco Natural', price: 8.90, quantity: 2 }
+                    ],
+                    status: 'preparing',
+                    customer: {
+                        name: 'FULANO',
+                        address: 'RUA JACINTO PINTO, 33, BAIRRO DOS POBRE'
+                    },
+                    estimatedTime: 35,
+                    deliveryPerson: {
+                        name: 'NATHANZINHO DO GRAU',
+                        vehicle: 'CG 160 DU DESACATO',
+                        plate: 'SJC-1533',
+                        phone: '(51) 995249871'
+                    }
+                };
+                
+                displayOrderStatus(demoOrder);
+            }
+        }
+        
+        // Exibir status do pedido
+        function displayOrderStatus(order) {
+            const trackingResult = document.getElementById('order-tracking-result');
+            trackingResult.style.display = 'block';
+            
+            // Atualizar itens do pedido
+            const trackingItems = document.getElementById('tracking-order-items');
+            trackingItems.innerHTML = '';
+            
+            let total = 0;
+            order.items.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const itemElement = document.createElement('div');
+                itemElement.style.display = 'flex';
+                itemElement.style.justifyContent = 'space-between';
+                itemElement.style.marginBottom = '0.5rem';
+                itemElement.innerHTML = `
+                    <span>${item.quantity}x ${item.name}</span>
+                    <span>R$ ${itemTotal.toFixed(2)}</span>
+                `;
+                
+                trackingItems.appendChild(itemElement);
+            });
+            
+            // Atualizar endereço de entrega
+            document.getElementById('tracking-delivery-address').textContent = order.customer.address;
+            
+            // Atualizar informações do entregador
+            document.getElementById('delivery-person').innerHTML = `
+                <strong>${order.deliveryPerson.name}</strong><br>
+                Veículo: ${order.deliveryPerson.vehicle}<br>
+                Placa: ${order.deliveryPerson.plate}<br>
+                <a href="tel:${order.deliveryPerson.phone}">${order.deliveryPerson.phone}</a>
+            `;
+            
+            // Atualizar tempo estimado
+            document.getElementById('estimated-time').textContent = `${order.estimatedTime} min`;
+            
+            // Calcular horário de entrega
+            const now = new Date();
+            now.setMinutes(now.getMinutes() + order.estimatedTime);
+            const deliveryTime = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('delivery-time').textContent = deliveryTime;
+            
+            // Atualizar barra de progresso
+            updateProgressBar(order.status);
+        }
+        
+        // Atualizar barra de progresso do pedido
+        function updateProgressBar(status) {
+            // Resetar todas as etapas
+            for (let i = 1; i <= 4; i++) {
+                const step = document.getElementById(`step-${i}`);
+                step.classList.remove('step-active', 'step-complete');
+            }
+            
+            // Definir progresso com base no status
+            let progressPercentage = 0;
+            
+            switch (status) {
+                case 'received':
+                    document.getElementById('step-1').classList.add('step-complete');
+                    document.getElementById('step-2').classList.add('step-active');
+                    document.getElementById('order-status-text').textContent = 'Pedido recebido';
+                    progressPercentage = 25;
+                    break;
+                case 'preparing':
+                    document.getElementById('step-1').classList.add('step-complete');
+                    document.getElementById('step-2').classList.add('step-active');
+                    document.getElementById('order-status-text').textContent = 'Em preparação';
+                    progressPercentage = 50;
+                    break;
+                case 'delivering':
+                    document.getElementById('step-1').classList.add('step-complete');
+                    document.getElementById('step-2').classList.add('step-complete');
+                    document.getElementById('step-3').classList.add('step-active');
+                    document.getElementById('order-status-text').textContent = 'Saiu para entrega';
+                    progressPercentage = 75;
+                    break;
+                case 'delivered':
+                    document.getElementById('step-1').classList.add('step-complete');
+                    document.getElementById('step-2').classList.add('step-complete');
+                    document.getElementById('step-3').classList.add('step-complete');
+                    document.getElementById('step-4').classList.add('step-active');
+                    document.getElementById('order-status-text').textContent = 'Entregue';
+                    progressPercentage = 100;
+                    break;
+            }
+            
+            // Atualizar barra de progresso
+            const progressBar = document.getElementById('tracking-progress');
+            if (window.innerWidth > 768) {
+                progressBar.style.width = `${progressPercentage}%`;
+            } else {
+                progressBar.style.height = `${progressPercentage}%`;
+            }
+        }
+        
+        // Registrar nova conta
+        function register() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            if (!name || !email || !phone || !password || !confirmPassword) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('As senhas não coincidem!');
+                return;
+            }
+            
+            // Simular registro
+            currentUser = { name, email, phone };
+            alert('Conta criada com sucesso!');
+            showSection('home');
+        }
+        
+        // Fazer login
+        function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+            
+            // Simular login
+            currentUser = { email };
+            alert('Login realizado com sucesso!');
+            showSection('home');
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCart();
+        });
+    </script>
+</body>
+</html>
